@@ -1,0 +1,7 @@
+global:
+  scrape_interval: 15s # Интервал сбора метрик
+
+scrape_configs:
+  - job_name: 'node-metrics' # Имя задания для сбора метрик
+    static_configs:
+      - targets: ['node-metrics:8000'] # Целевой сервер для сбора метрик (сервис в Docker Compose)

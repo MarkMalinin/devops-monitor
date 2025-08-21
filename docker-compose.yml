@@ -1,0 +1,52 @@
+services:
+  node-metrics: # Сервис для сбора метрик
+    build: ./backend # Сборка из директории backend
+    env_file:
+      - ./backend/.env # Файл с переменными окружения
+    depends_on: # Зависимости
+      - redis
+      - flask-backend
+    restart: always # Автоматический перезапуск при падении
+
+  redis: # Сервис Redis
+    image: redis:7 # Образ Redis версии 7
+    ports:
+      - "6379:6379" # Проброс портов
+    volumes:
+      - redis_data:/data # Том для хранения данных
+
+  prometheus: # Сервис Prometheus
+    image: prom/prometheus:latest # Последний образ Prometheus
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro # Монтирование конфига
+    ports:
+      - "9090:9090" # Проброс порта веб-интерфейса
+
+  grafana: # Сервис Grafana
+    image: grafana/grafana:latest # Последний образ Grafana
+    ports:
+      - "3000:3000" # Проброс порта веб-интерфейса
+    volumes:
+      - grafana_data:/var/lib/grafana # Том для хранения данных
+      - ./grafana/provisioning:/etc/grafana/provisioning # Конфигурационные файлы
+    depends_on:
+      - prometheus # Зависит от Prometheus
+
+  flask-backend: # Flask сервис (бэкенд)
+    image: devops-backend:latest # Кастомный образ
+    ports:
+      - "5001:5000" # Проброс портов
+    depends_on:
+      - mongo # Зависит от MongoDB
+
+  mongo: # Сервис MongoDB
+    image: mongo:6 # Образ MongoDB версии 6
+    ports:
+      - "27018:27017" # Проброс портов
+    volumes:
+      - mongo_data:/data/db # Том для хранения данных
+
+volumes: # Определение томов для хранения данных
+  redis_data: # Для Redis
+  grafana_data: # Для Grafana
+  mongo_data: # Для MongoDB
